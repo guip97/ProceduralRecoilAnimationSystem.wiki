@@ -22,7 +22,15 @@ Here's a list of all methods to work with URecoilAnimationComponent class:
 
 1. `Init`
 
-This method sets animation data of the recoil animation component, weapon's fire rate in shots per minute, and how long the burst queue should be. Supposed to be called when the weapon is attached/selected/equipped.
+This method sets animation data of the recoil animation component, the weapon's fire rate in shots per minute, and how long the burst queue should be. Supposed to be called when the weapon is attached/selected/equipped.
+
+C++:
+
+`void Init(const FRecoilAnimData A, const float Rate, const int Bursts)`
+
+Blueprints:
+
+![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/init.png)
 
 ***
 
