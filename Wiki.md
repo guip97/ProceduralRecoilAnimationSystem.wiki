@@ -1,5 +1,5 @@
 Welcome to the Wiki page!
-# Latest version
+# Latest plugin version
 2021.0.1
 # Target version
 Unreal Engine 4.26.0
