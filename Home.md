@@ -18,9 +18,26 @@ Methods, mentioned in the last step, are essentially important, as they are used
 ### Essential methods
 Here's a list of all methods to work with URecoilAnimationComponent class:
 
-`void Init(const FRecoilAnimData A, const float Rate, const int Bursts);`
+***
 
-`void Play();`
+1. `Init`
+
+This method sets animation data of the recoil animation component, weapon's fire rate in shots per minute, and how long the burst queue should be. Supposed to be called when the weapon is attached/selected/equipped.
+
+***
+
+2. `Play`
+
+This method starts the recoil weapon animation. Should be called each shot. Last shot is taken into account, so there would be a smooth transition from 
+the last shot.
+
+***
+
+3. `Stop`
+
+Should be called whenever Fire button/key is released. When in the full-auto state, starts a Rest curve.
+
+***
 
 ### FRecoilAnimData struct
 ### EFireMode enum
