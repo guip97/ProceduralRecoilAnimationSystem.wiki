@@ -55,6 +55,3 @@ Saving animation data is handled by the asynchronous save method, defined in
 # Workflow
 # Simulation
 ## Built-in UI
-
-# Recompiling plugin for a different version
-# Manual installation
