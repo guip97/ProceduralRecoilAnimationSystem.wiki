@@ -232,3 +232,4 @@ Simulation is a very powerful tool, which saves you a huge amount of time and mo
 
 This is how built-in Helper UI looks like:
 
+![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/helperui.png)
