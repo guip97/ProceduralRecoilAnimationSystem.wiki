@@ -3,11 +3,11 @@ Welcome to the Wiki page!
 2021.0.1
 # Target version
 Unreal Engine 4.26.0
-# Setting up the plugin
-In this section, you will learn how to properly set up the Recoil Animation plugin.
+# Plugin's API
+In this section, you will learn everything about the Recoil Animation plugin.
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
-To add a component to your character follow the following steps:
+To add a component to your character follow these steps:
 1. Open up your Character class
 2. Click on the "Add component" button and type "Recoil animation"
 3. Go to the class settings, and implement an interface "Recoil Animation"
@@ -15,18 +15,20 @@ To add a component to your character follow the following steps:
 
 Methods, mentioned in the last step, are essentially important, as they are used in the built-in UI Blueprint and URecoilAnimationComponent, so they must be implemented, otherwise, the system won't work correctly. 
 
-### Essential methods
-Here's a list of all methods to work with URecoilAnimationComponent class:
+### Methods
+Here's a list of methods to work with URecoilAnimationComponent class:
 
 ***
 
 1. `Init`
 
-This method sets animation data of the recoil animation component, the weapon's fire rate in shots per minute, and how long the burst queue should be. Supposed to be called when the weapon is attached/selected/equipped.
+Initializes animation data, weapon's fire rate, and amount of bursts (if applicable). If the weapon doesn't support burst mode, don't pass anything
+
+Supposed to be called when the weapon is attached/selected/equipped.
 
 C++:
 
-`void Init(const FRecoilAnimData A, const float Rate, const int Bursts)`
+`void Init(const FRecoilAnimData Data, const float Rate, const int Bursts = 0)`
 
 Blueprints:
 
@@ -36,22 +38,197 @@ Blueprints:
 
 2. `Play`
 
-This method starts the recoil weapon animation. Should be called each shot. Last shot is taken into account, so there would be a smooth transition from 
-the last shot.
+Starts playing recoil animation. Transition to another fire mode (e.g. bursts or full auto) is started automatically, based on the current fire mode and time since the last shot. The last shot animation data is taken into account, so the transition between different states is done smoothly. Should be called each shot.
+
+C++:
+
+`void Play()`
+
+Blueprints:
 
 ***
 
 3. `Stop`
 
-Should be called whenever Fire button/key is released. When in the full-auto state, starts a Rest curve.
+Starts a smooth transition to the initial (or before firing) pose. Clears simulation timer, starts a Rest curve (that's a curve, which goes from 1 to 0), when in full auto mode.
+
+C++:
+
+`void Stop()`
+
+Blueprints:
 
 ***
 
+4. `SetFireMode`
+
+Changes current fire mode to the given one. There're 3 main fire modes: single, burst and auto (see [EFireModeEnum](#efiremode-enum)).
+
+C++:
+
+`void SetFireMode(EFireMode NewMode)`
+
+Blueprints:
+
+
+***
+
+5. `GetDelta`
+
+Returns time since the last shot.
+
+C++:
+
+`float GetDelta() const`
+
+Blueprints:
+
+***
+
+6. `Simulate`
+
+Starts simulation (see [Simulation](#simulation))
+
+C++:
+
+`void Simulate(bool bStartSim)`
+
+Blueprints:
+
+***
+
+7. `ShowUI`
+
+Adds Helper UI to the viewport.
+
+C++:
+
+`void ShowUI()`
+
+Blueprints:
+
+***
+
+8. `HideUI`
+
+Removes Helper UI from the viewport.
+
+C++:
+
+`void HideUI()`
+
+Blueprints:
+
+***
+
+9. `SaveData`
+
+Asynchronously saves current animation data with the given SlotName.
+
+C++:
+
+`void SaveData()`
+
+Blueprints:
+
+***
+
+Here's a table of all methods of URecoilAnimationComponent class:
+
+|Access|Name|Exposed to blueprints|
+| --- | --- | --- |
+|public|void Init(const FRecoilAnimData Data, const float Rate, const int Bursts = 0)|Yes|
+|public|void Play()|Yes|
+|public|void Stop()|Yes|
+|public|void SetFireMode(EFireMode NewMode)|Yes|
+|public|float GetDelta() const|Yes|
+|public|void Simulate(bool bStartSim)|Yes|
+|public|void ShowUI()|Yes|
+|public|void HideUI()|Yes|
+|public|void SaveData()|Yes|
+|private|static float GetAngularRecoil(const FVector4 RecoilProfile)|No|
+|private|void AnimationProgress(FVector Alpha)|No|
+|private|void Interp(float& Last, const float& Current, bool& bStartRest, float& StartVal, float& TargetVal, float& Output, bool bMute)|No|
 ### FRecoilAnimData struct
+This structure contains information about curves, target values, save-slot name, and many other settings, used by the procedural solver.
+
+Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt failed (e.g. such slot doesn't exist), then blueprint version will be used. Please note, that all curves and save-slot names are **always** overridden by the blueprint version.
+
+Table below, shows all the properties of the struct:
+
+|Property Name|Type|Description|
+|---|---|---|
+|SingleRot|Vector curve|Translational interp curve for single shot|
+|SingleLoc|Vector curve|Rotational interp curve for single shot|
+|AutoRot|Vector curve|Rotational interp curve for the full-auto mode|
+|AutoLoc|Vector curve|Translational interp curve for full-auto shot|
+|RestRot|Vector curve|Rotational interp curve for transition from full-auto to idle|
+|RestLoc|Vector curve|Translational interp curve for transition from full-auto to idle|
+|PitchAim|FVector4|Target values for Pitch when aiming|
+|YawAim|FVector4|Target values for Yaw when aiming|
+|RollAim|FVector4|Target values for Roll when aiming|
+|PitchHip|FVector4|Target values for Pitch when **not** aiming|
+|YawHip|FVector4|Target values for Yaw when **not** aiming|
+|RollHip|FVector4|Target values for Roll when **not** aiming|
+|KickAim|FVector2D|Target values for backward kickback when aiming|
+|KickAimR|FVector2D|Target values for left-side kickback when aiming|
+|KickAimUp|FVector2D|Target values for up kickback when aiming|
+|KickHip|FVector2D|Target values for backward kickback when **not** aiming|
+|KickHipR|FVector2D|Target values for left-side kickback when **not** aiming|
+|KickHipUp|FVector2D|Target values for up kickback when **not** aiming|
+|ShotDelay|float|Limits single mode firerate (ShotDelay * 60.f / FireRate, which increases the delta between single shots)|
+|SlotName|FString|Where animation data will be saved|
 ### EFireMode enum
+
+This enumeration defines 3 main fire modes: Single, Burst, and Auto.
+
+Keep in mind, that you need to update the current FireMode of the Recoil Animation Component by calling SetFireMode() method.
+
 ### Replication
+
+Recoil Animation Component is replicated as default. This can be disabled in either C++ constructor, or in child Bluprint class.
+
+Output variables RotOut and LocOut are already replicated.
+
+Please note, that methods: `Init()`, `Play()` and `Stop()` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
+
+Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is supposed to be the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
+## Recoil animation interface
+
+This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent for getting the current aiming status from the Owner and in Helper build-in UI Blueprint too.
+
+Make sure, that your Player class implements this interface and its methods. 
+
+To implement the interface in Blueprints, follow these steps:
+1. Open up your character class up and click on the "Class settings"
+2. On the right search for the interface section and type "Recoil Animation"
+
+In C++, you need to inherit your Player class from the IRecoilAnimation interface.
+Then, in the header file, you'll need to implement the interface functions GetComp() and IsAiming() like so:
+
+```
+UFUNCTION(BlueprintCallable)
+URecoilAnimationComponent* GetComp_Implementation() override;
+	
+UFUNCTION(BlueprintCallable)
+bool IsAiming_Implementation() override;
+```
+As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Another thing to mention is that you don't need to use the keyword "virtual".
 ## Saving animation data
-Saving animation data is handled by the asynchronous save method, defined in 
+
+Saving animation data is implemented by using Unreal's built-in saving method - the USaveGame object. Saving occurs asynchronously, once the operation is done, a callback function will print in the logs about success/failure.
+
 # Workflow
+
+In this section, you'll know how to create procedurally generated recoil animations.
+
 # Simulation
+
+Simulation is a very powerful tool, which saves you a huge amount of time and mouse clicks. With a built-in simulation system and UI, it's possible to:
+- Edit target values in realtime using convenient UI
+- Preview animation
+- Save recoil animation data
 ## Built-in UI
+
+This is how built-in Helper UI looks like:
+
