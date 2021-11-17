@@ -255,3 +255,8 @@ Time Dilation slider allows playing animation in slow-motion mode. The minimum v
 
 Don't forget to press the "Save" button!
 
+# Logs
+
+Recoil Animation Plugin has its own LogRecoilAnimation, which is very useful when it comes to debugging. 
+
+Whenever you modify source code for debugging, always use LogRecoilAnimation for logging.
