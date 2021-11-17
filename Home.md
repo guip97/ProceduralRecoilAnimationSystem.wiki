@@ -4,7 +4,7 @@ Welcome to the Wiki page!
 # Target version
 Unreal Engine 4.26.0
 # Plugin's API
-In this section, you will learn everything about the Recoil Animation plugin.
+In this section, you will everything important about the Recoil Animation plugin.
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
 To add a component to your character follow these steps:
@@ -32,7 +32,7 @@ C++:
 
 Blueprints:
 
-![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/init.png)
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/init.PNG)
 
 ***
 
@@ -46,6 +46,8 @@ C++:
 
 Blueprints:
 
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/play.PNG)
+
 ***
 
 3. `Stop`
@@ -57,6 +59,8 @@ C++:
 `void Stop()`
 
 Blueprints:
+
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/stop.PNG)
 
 ***
 
@@ -70,6 +74,7 @@ C++:
 
 Blueprints:
 
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/firemode.PNG)
 
 ***
 
@@ -83,17 +88,21 @@ C++:
 
 Blueprints:
 
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/getdelta.PNG)
+
 ***
 
 6. `Simulate`
 
 Starts simulation (see [Simulation](#simulation))
-
+To end simulation, call this method with false parameter
 C++:
 
 `void Simulate(bool bStartSim)`
 
 Blueprints:
+
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/simulate.PNG)
 
 ***
 
@@ -107,6 +116,8 @@ C++:
 
 Blueprints:
 
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/showui.PNG)
+
 ***
 
 8. `HideUI`
@@ -119,6 +130,8 @@ C++:
 
 Blueprints:
 
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/hideui.PNG)
+
 ***
 
 9. `SaveData`
@@ -130,6 +143,8 @@ C++:
 `void SaveData()`
 
 Blueprints:
+
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/savedata.PNG)
 
 ***
 
@@ -232,7 +247,7 @@ Simulation is a very powerful tool, which saves you a huge amount of time and mo
 
 This is how built-in Helper UI looks like:
 
-![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/helperui.PNG)
+![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/helperui.PNG)
 
 The first 6 checkboxes are responsible for "muting" (or disabling) axis.
 
