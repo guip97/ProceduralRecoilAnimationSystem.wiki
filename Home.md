@@ -232,4 +232,11 @@ Simulation is a very powerful tool, which saves you a huge amount of time and mo
 
 This is how built-in Helper UI looks like:
 
-![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/helperui.png)
+![Blueprint version](https://github.com/guip97/ProceduralRecoilAnimationSystem/blob/main/helperui.PNG)
+
+The first 6 checkboxes are responsible for "muting" (or disabling) axis.
+
+Time Dilation slider allows playing animation in slow-motion mode. The minimum value is 0.1f.
+
+Don't forget to press the "Save" button!
+
