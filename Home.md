@@ -167,9 +167,9 @@ Here's a table of all methods of URecoilAnimationComponent class:
 ### FRecoilAnimData struct
 This structure contains information about curves, target values, save-slot name, and many other settings, used by the procedural solver.
 
-Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt failed (e.g. such slot doesn't exist), then blueprint version will be used. Please note, that all curves and save-slot names are **always** overridden by the blueprint version.
+Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt fails (e.g. such slot doesn't exist), then Blueprint version will be used. Please note, that all curves and save-slot names are **always** overridden by the Blueprint version.
 
-Table below, shows all the properties of the struct:
+The table below, shows all the properties of the struct:
 
 |Property Name|Type|Description|
 |---|---|---|
@@ -210,7 +210,7 @@ Please note, that methods: `Init()`, `Play()` and `Stop()` **must** be called on
 Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is supposed to be the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
 ## Recoil animation interface
 
-This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent for getting the current aiming status from the Owner and in Helper build-in UI Blueprint too.
+This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent and in Helper built-in UI Blueprint too.
 
 Make sure, that your Player class implements this interface and its methods. 
 
@@ -219,7 +219,7 @@ To implement the interface in Blueprints, follow these steps:
 2. On the right search for the interface section and type "Recoil Animation"
 
 In C++, you need to inherit your Player class from the IRecoilAnimation interface.
-Then, in the header file, you'll need to implement the interface functions GetComp() and IsAiming() like so:
+Then, in the header file, you'll need to declare the interface functions GetComp() and IsAiming() like so:
 
 ```
 UFUNCTION(BlueprintCallable)
@@ -232,10 +232,6 @@ As you can see, there's an extra _Implementation suffix, as these methods are de
 ## Saving animation data
 
 Saving animation data is implemented by using Unreal's built-in saving method - the USaveGame object. Saving occurs asynchronously, once the operation is done, a callback function will print in the logs about success/failure.
-
-# Workflow
-
-In this section, you'll know how to create procedurally generated recoil animations.
 
 # Simulation
 
