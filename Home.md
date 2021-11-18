@@ -233,13 +233,13 @@ As you can see, there's an extra _Implementation suffix, as these methods are de
 
 Saving animation data is implemented by using Unreal's built-in saving method - the USaveGame object. Saving occurs asynchronously, once the operation is done, a callback function will print in the logs about success/failure.
 
-# Simulation
+## Simulation
 
 Simulation is a very powerful tool, which saves you a huge amount of time and mouse clicks. With a built-in simulation system and UI, it's possible to:
 - Edit target values in realtime using convenient UI
 - Preview animation
 - Save recoil animation data
-## Built-in UI
+### Built-in UI
 
 This is how built-in Helper UI looks like:
 
@@ -251,7 +251,7 @@ Time Dilation slider allows playing animation in slow-motion mode. The minimum v
 
 Don't forget to press the "Save" button!
 
-# Logs
+## Logs
 
 Recoil Animation Plugin has its own LogRecoilAnimation, which is very useful when it comes to debugging. 
 
