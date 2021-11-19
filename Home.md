@@ -10,7 +10,7 @@ PRAS is based on a very simple principle - interpolation between 0 and Target va
 
 Note, that curves represent not the actual value, but its behavior. In other words, curve is an interpolation alpha for the function: *Lerp(0, Target, Alpha)*;
 
-There are 2 main types of curves in PRAS:
+There are 3 main types of curves in PRAS:
 - Single fire curves
 - Full Auto curves
 - Rest curves
