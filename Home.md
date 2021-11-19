@@ -4,7 +4,7 @@ Welcome to the Wiki page!
 # Target version
 Unreal Engine 4.26.0
 # Plugin's API
-In this section, you will everything important about the Recoil Animation plugin.
+In this section, you will everything important about the PRAS.
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
 To add a component to your character follow these steps:
