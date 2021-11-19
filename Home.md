@@ -3,7 +3,7 @@ Welcome to the Wiki page!
 2021.0.1
 # Target version
 Unreal Engine 4.26.0
-# Plugin's API
+# PRAS API
 In this section, you will everything important about the PRAS.
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
@@ -94,7 +94,7 @@ Blueprints:
 
 6. `Simulate`
 
-Starts simulation (see [Simulation](#simulation))
+Starts simulation (see [Simulation](#simulation)).
 To end simulation, call this method with false parameter
 C++:
 
@@ -207,7 +207,7 @@ Output variables RotOut and LocOut are already replicated.
 
 Please note, that methods: `Init()`, `Play()` and `Stop()` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
 
-Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is supposed to be the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
+Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
 ## Recoil animation interface
 
 This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent and in Helper built-in UI Blueprint too.
@@ -253,6 +253,6 @@ Don't forget to press the "Save" button!
 
 ## Logs
 
-Recoil Animation Plugin has its own LogRecoilAnimation, which is very useful when it comes to debugging. 
+PRAS has its own LogRecoilAnimation, which is very useful when it comes to debugging. 
 
 Whenever you modify source code for debugging, always use LogRecoilAnimation for logging.
