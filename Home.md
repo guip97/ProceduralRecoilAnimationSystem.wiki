@@ -5,6 +5,22 @@ Welcome to the Wiki page!
 Unreal Engine 4.26.0
 # PRAS API
 In this section, you will everything important about the PRAS.
+
+PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots.
+
+Note, that curves represent not the actual value, but its behavior. In other words, curve is an interpolation alpha for the function: *Lerp(0, Target, Alpha)*;
+
+There are 2 main types of curves in PRAS:
+- Single fire curves
+- Full Auto curves
+- Rest curves
+
+Single curves always override full auto ones in these cases:
+- When one of the Auto Curves is (or both of them are) nullptr
+- When one of the Rest Curves is (or both of them are) nullptr
+
+A Rest Curve is a special "helper" one, which basically does the transition from Full Auto Curve to idle state. Rest Curve always starts from 1 and ends with 0.
+
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
 To add a component to your character follow these steps:
@@ -205,9 +221,10 @@ Recoil Animation Component is replicated as default. This can be disabled in eit
 
 Output variables RotOut and LocOut are already replicated.
 
-Please note, that methods: `Init()`, `Play()` and `Stop()` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
+Please note, that methods: `Init`, `Play` and `Stop` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
 
 Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
+
 ## Recoil animation interface
 
 This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent and in Helper built-in UI Blueprint too.
@@ -223,12 +240,12 @@ Then, in the header file, you'll need to declare the interface functions GetComp
 
 ```
 UFUNCTION(BlueprintCallable)
-URecoilAnimationComponent* GetComp_Implementation() override;
+URecoilAnimationComponent* GetComp_Implementation() const override;
 	
 UFUNCTION(BlueprintCallable)
-bool IsAiming_Implementation() override;
+bool IsAiming_Implementation() const override;
 ```
-As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Another thing to mention is that you don't need to use the keyword "virtual".
+As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Also, you don't need the keyword "virtual" here.
 ## Saving animation data
 
 Saving animation data is implemented by using Unreal's built-in saving method - the USaveGame object. Saving occurs asynchronously, once the operation is done, a callback function will print in the logs about success/failure.
@@ -253,6 +270,4 @@ Don't forget to press the "Save" button!
 
 ## Logs
 
-PRAS has its own LogRecoilAnimation, which is very useful when it comes to debugging. 
-
-Whenever you modify source code for debugging, always use LogRecoilAnimation for logging.
+PRAS has its own custom log type - LogRecoilAnimation, which is very useful when it comes to debugging. 
