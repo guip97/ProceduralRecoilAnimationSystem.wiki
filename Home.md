@@ -2,13 +2,37 @@ Welcome to the Wiki page!
 # Latest plugin version
 2021.0.1
 # Target version
-Unreal Engine 4.26.0
+Unreal Engine 4.27
+
 # PRAS API
-In this section, you will everything important about the PRAS.
+In this section, you will learn everything important about PRAS.
 
-PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots.
+PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots.
 
-Note, that curves represent not the actual value, but its behavior. In other words, curve is an interpolation alpha for the function: *Lerp(0, Target, Alpha)*;
+PRAS includes 2 solutions
+- Legacy solver
+- Advanced solver
+
+Legacy is the original approach, based on Lerp and SpringInterp functions, while Advanced solution is curve-based. You can choose the desired solver type in [FAnimData](#frecoilanimdata-struct) structure.
+
+## Legacy solver
+
+As mentioned above, it's based on Unreal Engine built-in interpolation functions: Lerp and FloatSpringInterp, and should be used only for fast prototyping, when animation quality doesn't really matter.
+
+The main idea behind this concept consists of 2 main concepts: Target and Output value.
+
+Target is fed with random values each shot and simultaneously interpolates to 0, while Output always interpolates to the Target.
+
+Nonetheless, this approach has 2 main problems:
+- Animation limitations, as value's behavior, is constant and defined by the interpolation function
+- Strange behavior at low framerates. This issue might occur only when interpolation speed for Pitch, Roll, or Kickback is high and delta time is too big
+
+Hence, using Legacy solver isn't recommended for shipped products.
+## Advanced solver
+
+This solution is based on interpolation curves, which enhance animation customizability and are independent of the frame rate.
+
+Note, that curves represent not the actual value, but its behavior. In other words, a curve is an interpolation alpha for the function: *Lerp(0, Target, Alpha)*
 
 There are 3 main types of curves in PRAS:
 - Single fire curves
@@ -18,6 +42,13 @@ There are 3 main types of curves in PRAS:
 Single curves always override full auto ones in these cases:
 - When one of the Auto Curves is (or both of them are) nullptr
 - When one of the Rest Curves is (or both of them are) nullptr
+
+Make sure that the first key-value of AutoCurve is not 0, as it would cause NaN or division by zero.
+The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
+
+``Target = CurrentValue / AutoCurveAlpha``
+
+So the smaller your value in AutoCurve, the larger the output.
 
 A Rest Curve is a special "helper" one, which basically does the transition from Full Auto Curve to idle state. Rest Curve always starts from 1 and ends with 0.
 
@@ -207,6 +238,16 @@ The table below, shows all the properties of the struct:
 |KickHip|FVector2D|Target values for backward kickback when **not** aiming|
 |KickHipR|FVector2D|Target values for left-side kickback when **not** aiming|
 |KickHipUp|FVector2D|Target values for up kickback when **not** aiming|
+|AccelRot|FVector|How fast to lerp rotation to the Target. X - Roll, Y - Pitch, Z - Yaw|
+|AccelLoc|FVector|How fast to lerp location to the Target|
+|DampRot|FVector|How fast to lerp rotation to zero. X - Roll, Y - Pitch, Z - Yaw|
+|DampLoc|FVector|How fast to lerp location to zero|
+|PitchDamping|float|Damp factor|
+|PitchStiffness|float|How much should oscillate around the Target|
+|RollDamping|float|Damp factor|
+|RollStiffness|float|How much should oscillate around the Target|
+|KickDamping|float|Damp factor|
+|KickStiffness|float|How much should oscillate around the Target|
 |ShotDelay|float|Limits single mode firerate (ShotDelay * 60.f / FireRate, which increases the delta between single shots)|
 |SlotName|FString|Where animation data will be saved|
 ### EFireMode enum
@@ -266,8 +307,14 @@ The first 6 checkboxes are responsible for "muting" (or disabling) axis.
 
 Time Dilation slider allows playing animation in slow-motion mode. The minimum value is 0.1f.
 
+The block to the right of the Simulation section is related to the Legacy solver.
+
+Damping defines how fast to interpolate to 0.
+
+Acceleration defines how fast to interpolate to the Target value.
+
 Don't forget to press the "Save" button!
 
 ## Logs
 
-PRAS has its own custom log type - LogRecoilAnimation, which is very useful when it comes to debugging. 
+PRAS has its own custom log type - LogRecoilAnimation, which is very useful when it comes to debugging. If something unexpected happens, try to check the Log first!
