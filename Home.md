@@ -5,29 +5,26 @@ Welcome to the Wiki page!
 Unreal Engine 4.27
 
 # PRAS API
-In this section, you will learn everything important about PRAS.
 
-PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots.
+PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots. Output values are added to the IK effector targets in Animation Blueprint.
 
 PRAS includes 2 solutions
 - Legacy solver
 - Advanced solver
 
-Legacy is the original approach, based on Lerp and SpringInterp functions, while Advanced solution is curve-based. You can choose the desired solver type in [FAnimData](#frecoilanimdata-struct) structure.
+Legacy is the original approach, based on Lerp and SpringInterp functions, while Advanced solution is curve-based. You can choose the desired solver type in [AnimData](#frecoilanimdata-struct) structure.
 
 ## Legacy solver
 
-As mentioned above, it's based on Unreal Engine built-in interpolation functions: Lerp and FloatSpringInterp, and should be used only for fast prototyping, when animation quality doesn't really matter.
+This should be used only for fast prototyping when animation quality doesn't really matter.
 
-The main idea behind this concept consists of 2 main concepts: Target and Output value.
-
-Target is fed with random values each shot and simultaneously interpolates to 0, while Output always interpolates to the Target.
+The main idea behind this concept is very simple: Target values are fed with random values each shot and simultaneously interpolate to 0, while Output ones always interpolate to the Target. It takes just a few moments to create procedural animation.
 
 Nonetheless, this approach has 2 main problems:
 - Animation limitations, as value's behavior, is constant and defined by the interpolation function
 - Strange behavior at low framerates. This issue might occur only when interpolation speed for Pitch, Roll, or Kickback is high and delta time is too big
 
-Hence, using Legacy solver isn't recommended for shipped products.
+Hence, using this solver isn't recommended for shipped products.
 ## Advanced solver
 
 This solution is based on interpolation curves, which enhance animation customizability and are independent of the frame rate.
@@ -39,18 +36,20 @@ There are 3 main types of curves in PRAS:
 - Full Auto curves
 - Rest curves
 
-Single curves always override full auto ones in these cases:
+**Single curves** always override full auto ones in these cases:
 - When one of the Auto Curves is (or both of them are) nullptr
 - When one of the Rest Curves is (or both of them are) nullptr
 
-Make sure that the first key-value of AutoCurve is not 0, as it would cause NaN or division by zero.
+Make sure that the first key-value of **AutoCurve** is not 0, as it would cause NaN or division by zero.
 The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
 
 ``Target = CurrentValue / AutoCurveAlpha``
 
-So the smaller your value in AutoCurve, the larger the output.
+So the smaller your value in AutoCurve, the larger the output. This is done not only for a seamless transition from semi to auto but also for increasing Output values in fully automatic mode.
 
-A Rest Curve is a special "helper" one, which basically does the transition from Full Auto Curve to idle state. Rest Curve always starts from 1 and ends with 0.
+A **Rest curve** is a special "helper" curve, which basically does the transition from Full Auto curve to idle state. Rest curve always starts from 1 and ends with 0.
+
+Keep in mind that final procedural animation length is defined by the **longest curve**. This means, that curves for Rotation and Translation should have the same length, otherwise glitches may be expected.
 
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
@@ -58,9 +57,19 @@ To add a component to your character follow these steps:
 1. Open up your Character class
 2. Click on the "Add component" button and type "Recoil animation"
 3. Go to the class settings, and implement an interface "Recoil Animation"
-4. Implement methods GetComp and IsAiming. GetComp returns a reference to the Recoil Animation Component, and IsAiming should whether the player is aiming or not.
+4. Implement methods GetComp and IsAiming. GetComp returns a reference to the Recoil Animation Component, and IsAiming - whether the player is aiming or not.
 
-Methods, mentioned in the last step, are essentially important, as they are used in the built-in UI Blueprint and URecoilAnimationComponent, so they must be implemented, otherwise, the system won't work correctly. 
+In C++, you need to inherit your Player class from the IRecoilAnimation interface.
+Then, in the header file, you'll need to declare the interface functions GetComp() and IsAiming() like so:
+
+```
+UFUNCTION(BlueprintCallable)
+URecoilAnimationComponent* GetComp_Implementation() const override;
+	
+UFUNCTION(BlueprintCallable)
+bool IsAiming_Implementation() const override;
+```
+As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Also, you don't need the keyword "virtual" here.
 
 ### Methods
 Here's a list of methods to work with URecoilAnimationComponent class:
@@ -195,22 +204,6 @@ Blueprints:
 
 ***
 
-Here's a table of all methods of URecoilAnimationComponent class:
-
-|Access|Name|Exposed to blueprints|
-| --- | --- | --- |
-|public|void Init(const FRecoilAnimData Data, const float Rate, const int Bursts = 0)|Yes|
-|public|void Play()|Yes|
-|public|void Stop()|Yes|
-|public|void SetFireMode(EFireMode NewMode)|Yes|
-|public|float GetDelta() const|Yes|
-|public|void Simulate(bool bStartSim)|Yes|
-|public|void ShowUI()|Yes|
-|public|void HideUI()|Yes|
-|public|void SaveData()|Yes|
-|private|static float GetAngularRecoil(const FVector4 RecoilProfile)|No|
-|private|void AnimationProgress(FVector Alpha)|No|
-|private|void Interp(float& Last, const float& Current, bool& bStartRest, float& StartVal, float& TargetVal, float& Output, bool bMute)|No|
 ### FRecoilAnimData struct
 This structure contains information about curves, target values, save-slot name, and many other settings, used by the procedural solver.
 
@@ -260,33 +253,12 @@ Keep in mind, that you need to update the current FireMode of the Recoil Animati
 
 Recoil Animation Component is replicated as default. This can be disabled in either C++ constructor, or in child Bluprint class.
 
-Output variables RotOut and LocOut are already replicated.
+Output variables Out_Rot and Out_Loc are already replicated.
 
 Please note, that methods: `Init`, `Play` and `Stop` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
 
 Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
 
-## Recoil animation interface
-
-This interface plays quite an important role in the plugin, as it's being used in URecoilAnimationComponent and in Helper built-in UI Blueprint too.
-
-Make sure, that your Player class implements this interface and its methods. 
-
-To implement the interface in Blueprints, follow these steps:
-1. Open up your character class up and click on the "Class settings"
-2. On the right search for the interface section and type "Recoil Animation"
-
-In C++, you need to inherit your Player class from the IRecoilAnimation interface.
-Then, in the header file, you'll need to declare the interface functions GetComp() and IsAiming() like so:
-
-```
-UFUNCTION(BlueprintCallable)
-URecoilAnimationComponent* GetComp_Implementation() const override;
-	
-UFUNCTION(BlueprintCallable)
-bool IsAiming_Implementation() const override;
-```
-As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Also, you don't need the keyword "virtual" here.
 ## Saving animation data
 
 Saving animation data is implemented by using Unreal's built-in saving method - the USaveGame object. Saving occurs asynchronously, once the operation is done, a callback function will print in the logs about success/failure.
@@ -301,7 +273,7 @@ Simulation is a very powerful tool, which saves you a huge amount of time and mo
 
 This is how built-in Helper UI looks like:
 
-![Blueprint version](https://github.com/guip97/files/blob/75b9ab0234abdc6013043eda4fc7784da4ddb6e9/RecoilAnimationPlugin/src/helperui.PNG)
+![Blueprint version](https://github.com/guip97/files/blob/aa149c65ebcae76f7b4ac7d90da8013e23ca1184/RecoilAnimationPlugin/img/helperui.PNG)
 
 The first 6 checkboxes are responsible for "muting" (or disabling) axis.
 
