@@ -27,9 +27,9 @@ Nonetheless, this approach has 2 main problems:
 Hence, using this solver isn't recommended for shipped products.
 ## Advanced solver
 
-This solution is based on interpolation curves, which enhance animation customizability and are independent of the frame rate.
+This solution is based on interpolation curves, which enhance animation customizability and make the animation look the same at different framerates.
 
-Note, that curves represent not the actual value, but its behavior. In other words, a curve is an interpolation alpha for the function: *Lerp(0, Target, Alpha)*
+Note, that curves represent not the actual value, but its behavior. In other words, a curve is an interpolation alpha for the function:  `Lerp(0, Target, Alpha)`
 
 There are 3 main types of curves in PRAS:
 - Single fire curves
@@ -40,8 +40,7 @@ There are 3 main types of curves in PRAS:
 - When one of the Auto Curves is (or both of them are) nullptr
 - When one of the Rest Curves is (or both of them are) nullptr
 
-Make sure that the first key-value of **AutoCurve** is not 0, as it would cause NaN or division by zero.
-The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
+Make sure that the first key-value of **AutoCurve** is different from zero. The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
 
 ``Target = CurrentValue / AutoCurveAlpha``
 
@@ -53,23 +52,6 @@ Keep in mind that final procedural animation length is defined by the **longest 
 
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
-To add a component to your character follow these steps:
-1. Open up your Character class
-2. Click on the "Add component" button and type "Recoil animation"
-3. Go to the class settings, and implement an interface "Recoil Animation"
-4. Implement methods GetComp and IsAiming. GetComp returns a reference to the Recoil Animation Component, and IsAiming - whether the player is aiming or not.
-
-In C++, you need to inherit your Player class from the IRecoilAnimation interface.
-Then, in the header file, you'll need to declare the interface functions GetComp() and IsAiming() like so:
-
-```
-UFUNCTION(BlueprintCallable)
-URecoilAnimationComponent* GetComp_Implementation() const override;
-	
-UFUNCTION(BlueprintCallable)
-bool IsAiming_Implementation() const override;
-```
-As you can see, there's an extra _Implementation suffix, as these methods are declared as BlueprintImplementableEvent in IRecoilAnimation. Also, you don't need the keyword "virtual" here.
 
 ### Methods
 Here's a list of methods to work with URecoilAnimationComponent class:
@@ -204,10 +186,23 @@ Blueprints:
 
 ***
 
+10. `SetAimingStatus`
+
+Call this whenever the aiming status of the character changes.
+
+C++:
+
+`void SetAimingStatus(bool bStatus)`
+
+Blueprints:
+
+![Blueprint version](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/setaim.png)
+
 ### FRecoilAnimData struct
 This structure contains information about curves, target values, save-slot name, and many other settings, used by the procedural solver.
+AnimData also includes a FRecoilAnimSaveData, which is just the values you'd want to edit/save/load in a runtime.
 
-Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt fails (e.g. such slot doesn't exist), then Blueprint version will be used. Please note, that all curves and save-slot names are **always** overridden by the Blueprint version.
+Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt fails (e.g. such slot doesn't exist), then Blueprint version will be used.
 
 The table below, shows all the properties of the struct:
 
@@ -219,6 +214,13 @@ The table below, shows all the properties of the struct:
 |AutoLoc|Vector curve|Translational interp curve for full-auto shot|
 |RestRot|Vector curve|Rotational interp curve for transition from full-auto to idle|
 |RestLoc|Vector curve|Translational interp curve for transition from full-auto to idle|
+|StoredData| FRecoilAnimSaveData| All data that can be edited/saved/loaded at realtime|
+|SlotName|FString|Where animation data will be saved|
+
+FRecoilAnimSaveData:
+
+|Property Name|Type|Description|
+|---|---|---|
 |PitchAim|FVector4|Target values for Pitch when aiming|
 |YawAim|FVector4|Target values for Yaw when aiming|
 |RollAim|FVector4|Target values for Roll when aiming|
@@ -242,7 +244,6 @@ The table below, shows all the properties of the struct:
 |KickDamping|float|Damp factor|
 |KickStiffness|float|How much should oscillate around the Target|
 |ShotDelay|float|Limits single mode firerate (ShotDelay * 60.f / FireRate, which increases the delta between single shots)|
-|SlotName|FString|Where animation data will be saved|
 ### EFireMode enum
 
 This enumeration defines 3 main fire modes: Single, Burst, and Auto.
@@ -251,13 +252,11 @@ Keep in mind, that you need to update the current FireMode of the Recoil Animati
 
 ### Replication
 
-Recoil Animation Component is replicated as default. This can be disabled in either C++ constructor, or in child Bluprint class.
-
 Output variables Out_Rot and Out_Loc are already replicated.
 
 Please note, that methods: `Init`, `Play` and `Stop` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
 
-Functions above are not replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** object, so it just shouldn't be allowed to make RPC's instead of character.
+Functions above aren't replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** component, so it just shouldn't be allowed to make RPC's instead of character.
 
 ## Saving animation data
 
@@ -290,3 +289,66 @@ Don't forget to press the "Save" button!
 ## Logs
 
 PRAS has its own custom log type - LogRecoilAnimation, which is very useful when it comes to debugging. If something unexpected happens, try to check the Log first!
+
+# Example project
+
+In this example, everything will be done in Blueprints.
+
+Here's a [link to the example project](https://mega.nz/file/T6RxDQaJ#wZkwNgu-5bhBqoPa7J5AT0NCAnKSZDAvyrInV5z_u-s)
+
+In the editor, once you've added and enabled the plugin, go to your Character class and add a RecoilAnimationComponent.
+
+![RAC](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/1.png)
+
+Then go to the Details tab, and select PRAS_UI_BP.
+
+![RAC](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/2.png)
+
+Now it's time to add RecoilAnimData variable (**! not RecoilAnimSaveData !**).
+
+![Var](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/3.png)
+
+If you take a look at the Details of AnimData structure, you will see there slots for curves, save slot name and solver type.
+Let's give the weapon a name and select Advanced solver. Legacy is very straightforward: you just need to play around with values using Helper UI without creating curves.
+
+![AnimData](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/4.png)
+
+The next step is to initialize RAC. In this example, BeginPlay event will be used, but you should always call ``Init`` whenever a new weapon is equipped.
+
+![Init](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/5.png)
+
+The project already contains a very basic shooter system, including full auto mode. Let's add ``Play`` and ``Stop`` to our Blueprint.
+
+![Play&Stop](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/6.png)
+
+Also don't forget to add the shot delay thing, as it limits the semi-fire rate, which helps to distinguish between semi and full auto states. You can always modify shot delay in a runtime.
+
+![ShotDelay](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/7.png)
+
+All the above steps are enough for setting up a RAC, now it's curve time. You'll need to create vector curves for translation and rotation. 
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/8.png)
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/9.png)
+
+The beauty of curves is that it enhances control over animation. With curves, it's possible to achieve high-quality animations, as they would be done in 3D animation software, like Blender.
+Here's how your curves may look like:
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/10.png)
+
+Okay, let's start the game and see how our generated animation! But nothing really happens when your press the fire button, right? If you go to the Logs and type LogRecoilAnimation you will see this:
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/11.png)
+
+Indeed, we didn't assign our vector curves, let's fix it. 
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/12.png)
+
+Now there'll be no warnings. Remember, when something unexpected happens, try to check the logs first. 
+
+But still, no animation playing in-game! That's because we haven't added our output values to the character's bones in animation Blueprint. Get a reference to RecoilAnimationComponent and then get Out_Loc and Out_Rot variables. Note, that these values should be added to the IK effector targets for character's hands, it's also better to have a dynamic pivot point system, which allows to dynamically parent hands IK to some point in space, so this can be a weapon socket for instance. Then, you could easily change it in runtime and get pretty decent results.
+
+![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/13.png)
+
+That's it.
+
