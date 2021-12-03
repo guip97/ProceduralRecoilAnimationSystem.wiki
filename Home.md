@@ -134,6 +134,7 @@ Blueprints:
 
 Starts simulation (see [Simulation](#simulation)).
 To end simulation, call this method with false parameter
+
 C++:
 
 `void Simulate(bool bStartSim)`
@@ -200,7 +201,7 @@ Blueprints:
 
 ### FRecoilAnimData struct
 This structure contains information about curves, target values, save-slot name, and many other settings, used by the procedural solver.
-AnimData also includes a FRecoilAnimSaveData, which is just the values you'd want to edit/save/load in a runtime.
+AnimData also includes a **FRecoilAnimSaveData**, which is just the values you'd want to edit/save/load in a runtime.
 
 Recoil Animation Component always tries to load existing animation data from the given slot name, if the attempt fails (e.g. such slot doesn't exist), then Blueprint version will be used.
 
@@ -217,7 +218,7 @@ The table below, shows all the properties of the struct:
 |StoredData| FRecoilAnimSaveData| All data that can be edited/saved/loaded at realtime|
 |SlotName|FString|Where animation data will be saved|
 
-FRecoilAnimSaveData:
+**FRecoilAnimSaveData**:
 
 |Property Name|Type|Description|
 |---|---|---|
@@ -292,63 +293,4 @@ PRAS has its own custom log type - LogRecoilAnimation, which is very useful when
 
 # Example project
 
-In this example, everything will be done in Blueprints.
-
 Here's a [link to the example project](https://mega.nz/file/T6RxDQaJ#wZkwNgu-5bhBqoPa7J5AT0NCAnKSZDAvyrInV5z_u-s)
-
-In the editor, once you've added and enabled the plugin, go to your Character class and add a RecoilAnimationComponent.
-
-![RAC](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/1.png)
-
-Then go to the Details tab, and select PRAS_UI_BP.
-
-![RAC](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/2.png)
-
-Now it's time to add RecoilAnimData variable (**! not RecoilAnimSaveData !**).
-
-![Var](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/3.png)
-
-If you take a look at the Details of AnimData structure, you will see there slots for curves, save slot name and solver type.
-Let's give the weapon a name and select Advanced solver. Legacy is very straightforward: you just need to play around with values using Helper UI without creating curves.
-
-![AnimData](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/4.png)
-
-The next step is to initialize RAC. In this example, BeginPlay event will be used, but you should always call ``Init`` whenever a new weapon is equipped.
-
-![Init](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/5.png)
-
-The project already contains a very basic shooter system, including full auto mode. Let's add ``Play`` and ``Stop`` to our Blueprint.
-
-![Play&Stop](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/6.png)
-
-Also don't forget to add the shot delay thing, as it limits the semi-fire rate, which helps to distinguish between semi and full auto states. You can always modify shot delay in a runtime.
-
-![ShotDelay](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/7.png)
-
-All the above steps are enough for setting up a RAC, now it's curve time. You'll need to create vector curves for translation and rotation. 
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/8.png)
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/9.png)
-
-The beauty of curves is that it enhances control over animation. With curves, it's possible to achieve high-quality animations, as they would be done in 3D animation software, like Blender.
-Here's how your curves may look like:
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/10.png)
-
-Okay, let's start the game and see how our generated animation! But nothing really happens when your press the fire button, right? If you go to the Logs and type LogRecoilAnimation you will see this:
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/11.png)
-
-Indeed, we didn't assign our vector curves, let's fix it. 
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/12.png)
-
-Now there'll be no warnings. Remember, when something unexpected happens, try to check the logs first. 
-
-But still, no animation playing in-game! That's because we haven't added our output values to the character's bones in animation Blueprint. Get a reference to RecoilAnimationComponent and then get Out_Loc and Out_Rot variables. Note, that these values should be added to the IK effector targets for character's hands, it's also better to have a dynamic pivot point system, which allows to dynamically parent hands IK to some point in space, so this can be a weapon socket for instance. Then, you could easily change it in runtime and get pretty decent results.
-
-![Curve](https://github.com/guip97/files/blob/29a9a01f9cfd7ab1cdfb6c8c1a3072c099c551c3/RecoilAnimationPlugin/img/tutorial/13.png)
-
-That's it.
-
