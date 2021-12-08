@@ -1,8 +1,13 @@
 Welcome to the Wiki page!
 # Latest plugin version
 2021.0.1
-# Target version
-Unreal Engine 4.27
+# List of supported engine versions:
+
+|Engine version|Plugin version|
+|---|---|
+|4.26|2021.0.1|
+|4.27|2021.0.1|
+|5EA|Manual compiling|
 
 # PRAS API
 
