@@ -1,13 +1,13 @@
 Welcome to the Wiki page!
 # Latest plugin version
-2021.0.1
+2021.0.2
 # List of supported engine versions:
 
 |Engine version|Plugin version|
 |---|---|
-|4.26|2021.0.1|
-|4.27|2021.0.1|
 |5EA|Manual compiling|
+|4.27|2021.0.2|
+|4.26|2021.0.2|
 
 # PRAS API
 
@@ -54,6 +54,18 @@ So the smaller your value in AutoCurve, the larger the output. This is done not 
 A **Rest curve** is a special "helper" curve, which basically does the transition from Full Auto curve to idle state. Rest curve always starts from 1 and ends with 0.
 
 Keep in mind that final procedural animation length is defined by the **longest curve**. This means, that curves for Rotation and Translation should have the same length, otherwise glitches may be expected.
+
+Semi curve example:
+
+![SemiCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/semi.png)
+
+Auto curve example:
+
+![AutoCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/auto.png)
+
+Rest curve example:
+
+![RestCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/rest.png)
 
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
@@ -220,10 +232,10 @@ The table below, shows all the properties of the struct:
 |AutoLoc|Vector curve|Translational interp curve for full-auto shot|
 |RestRot|Vector curve|Rotational interp curve for transition from full-auto to idle|
 |RestLoc|Vector curve|Translational interp curve for transition from full-auto to idle|
-|StoredData| FRecoilAnimSaveData| All data that can be edited/saved/loaded at realtime|
+|StoredData| UStoredData*| DataAsset that can be edited/saved/loaded at realtime|
 |SlotName|FString|Where animation data will be saved|
 
-**FRecoilAnimSaveData**:
+**UStoredData**:
 
 |Property Name|Type|Description|
 |---|---|---|
@@ -258,11 +270,11 @@ Keep in mind, that you need to update the current FireMode of the Recoil Animati
 
 ### Replication
 
-Output variables Out_Rot and Out_Loc are already replicated.
+Output variables OutRot and OutLoc are already replicated.
 
 Please note, that methods: `Init`, `Play` and `Stop` **must** be called on the server as well, so make sure that your methods for pressing/releasing fire key/button and weapon changing/initializing methods are **replicated**. 
 
-Functions above aren't replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** component, so it just shouldn't be allowed to make RPC's instead of character.
+Functions above aren't replicated as a default, as it would violate the architecture logic: Recoil Animation Component is the **owned** component, so it just shouldn't be allowed to make RPC's instead of the character.
 
 ## Saving animation data
 
@@ -278,7 +290,7 @@ Simulation is a very powerful tool, which saves you a huge amount of time and mo
 
 This is how built-in Helper UI looks like:
 
-![Blueprint version](https://github.com/guip97/files/blob/aa149c65ebcae76f7b4ac7d90da8013e23ca1184/RecoilAnimationPlugin/img/helperui.PNG)
+![Blueprint version](https://github.com/guip97/files/blob/3b2c1b11a90e230107886c0b8c3614d084cfe627/RecoilAnimationPlugin/img/helperui.PNG)
 
 The first 6 checkboxes are responsible for "muting" (or disabling) axis.
 
@@ -298,4 +310,4 @@ PRAS has its own custom log type - LogRecoilAnimation, which is very useful when
 
 # Example project
 
-Here's a [link to the example project](https://mega.nz/file/T6RxDQaJ#wZkwNgu-5bhBqoPa7J5AT0NCAnKSZDAvyrInV5z_u-s)
+Here's a [link to the example project](https://mega.nz/file/a7xnXSaJ#9IgyvzDNo_gFHpYT9R1dqnxYn4SnHsv7M94JOtoCm-I)
