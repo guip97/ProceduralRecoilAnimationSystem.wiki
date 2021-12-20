@@ -1,6 +1,6 @@
 Welcome to the Wiki page!
 # Latest plugin version
-2021.0.2
+2021.0.3
 # List of supported engine versions:
 
 |Engine version|Plugin version|
