@@ -6,8 +6,8 @@ Welcome to the Wiki page!
 |Engine version|Plugin version|
 |---|---|
 |5EA|Manual compiling|
-|4.27|2021.0.2|
-|4.26|2021.0.2|
+|4.27|2021.0.3|
+|4.26|2021.0.3|
 
 # PRAS API
 
