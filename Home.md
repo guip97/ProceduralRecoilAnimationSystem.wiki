@@ -5,13 +5,13 @@ Welcome to the Wiki page!
 
 |Engine version|Plugin version|
 |---|---|
-|5EA|Manual compiling|
+|5.0EA|Manual compiling|
 |4.27|2021.0.3|
 |4.26|2021.0.3|
 
 # PRAS API
 
-PRAS is based on a very simple principle - interpolation between 0 and Target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots. Output values are added to the IK effector targets in Animation Blueprint.
+PRAS is based on a very simple principle - interpolation between 0 and the target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots. Output values should be added to the IK effector targets in Animation Blueprint.
 
 PRAS includes 2 solutions
 - Legacy solver
@@ -45,11 +45,15 @@ There are 3 main types of curves in PRAS:
 - When one of the Auto Curves is (or both of them are) nullptr
 - When one of the Rest Curves is (or both of them are) nullptr
 
-Make sure that the first key-value of **AutoCurve** is different from zero. The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
+Please note, that before **2022.0.4** you had to make sure that the first key-value of **AutoCurve** is different from zero. The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
 
 ``Target = CurrentValue / AutoCurveAlpha``
 
 So the smaller your value in AutoCurve, the larger the output. This is done not only for a seamless transition from semi to auto but also for increasing Output values in fully automatic mode.
+
+However, since **2022.0.4** you need to setup full auto curves like semi ones. This means, that auto curves should always start and end with 0. This is done, because **2022.0.4** update has changed transition to full auto/bursts. This is how it works since **2022.0.4**:
+
+![SemiCurve](https://github.com/guip97/files/blob/d591d8a4cc7b680ea46dd35063c110c908b72d89/RecoilAnimationPlugin/img/graph.png)
 
 A **Rest curve** is a special "helper" curve, which basically does the transition from Full Auto curve to idle state. Rest curve always starts from 1 and ends with 0.
 
@@ -57,15 +61,15 @@ Keep in mind that final procedural animation length is defined by the **longest 
 
 Semi curve example:
 
-![SemiCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/semi.png)
+![SemiCurve](https://github.com/guip97/files/blob/e17b026e5e2c04cca66246ac970c3ba506133df4/RecoilAnimationPlugin/img/semi.png)
 
 Auto curve example:
 
-![AutoCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/auto.png)
+![AutoCurve](https://github.com/guip97/files/blob/e17b026e5e2c04cca66246ac970c3ba506133df4/RecoilAnimationPlugin/img/auto.png)
 
 Rest curve example:
 
-![RestCurve](https://github.com/guip97/files/blob/b168255d68b771c4356a7c4f066394bf26cedb2b/RecoilAnimationPlugin/img/rest.png)
+![RestCurve](https://github.com/guip97/files/blob/e17b026e5e2c04cca66246ac970c3ba506133df4/RecoilAnimationPlugin/img/rest.png)
 
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
