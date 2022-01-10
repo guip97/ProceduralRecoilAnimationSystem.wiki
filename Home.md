@@ -1,13 +1,13 @@
 Welcome to the Wiki page!
 # Latest plugin version
-2021.0.3
+2021.0.4
 # List of supported engine versions:
 
 |Engine version|Plugin version|
 |---|---|
 |5.0EA|Manual compiling|
-|4.27|2021.0.3|
-|4.26|2021.0.3|
+|4.27|2021.0.4|
+|4.26|2021.0.4|
 
 # PRAS API
 
