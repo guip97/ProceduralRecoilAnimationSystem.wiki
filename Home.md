@@ -1,61 +1,91 @@
 Welcome to the Wiki page!
 # Latest plugin version
-2022.0.2
+2022.1.3
 # List of supported engine versions:
 
 |Engine version|Plugin version|
 |---|---|
-|5.0|2022.0.2|
-|4.27|2022.0.2|
-|4.26|2022.0.2|
+|5.0|2022.1.3|
+|4.27|2022.1.3|
+|4.26|2022.1.3|
 
 # PRAS API
 
-PRAS is based on a very simple principle - interpolation between 0 and the target value, which is calculated in a runtime. Last shot calculations are always taken into account, so there's a very smooth transition between shots. Output values should be added to the IK effector targets in Animation Blueprint.
+PRAS is essentially an actor component, which should be added to the character or weapon. This component takes data for recoil animation (e.g., curves, target random values, fire rate, and fire mode, etc.) and then generates recoil animation values – these are added in the Animation Blueprint via IK.
+Now it’s time to understand how the animation is generated.
 
-PRAS includes 2 solutions
-- Legacy solver
-- Advanced solver
+Procedural animation is based on linear interpolation between 0 and the target value. The alpha parameter of Lerp is the curve value – curves **do not define the actual animation value, but animation alpha!**
 
-Legacy is the original approach, based on Lerp and SpringInterp functions, while Advanced solution is curve-based. You can choose the desired solver type in [AnimData](#frecoilanimdata-struct) structure.
+So, this is the formula of the animation:
+
+> OutValue = Lerp(0, TargetValue, CurveValue) - as you can see, pretty straightforward.
+
+This approach allows to modify animation on the fly by changing target values, instead of modifying the curves manually.
+Of course, if you’d like to change the animation behavior, by making it bouncier for instance, then you’d need to modify vector curves. 
+
+The current version of PRAS doesn’t require a lot of curve assets, you only need 2 sets of vector curves to get started: 1 set for all translation axes, and another one for rotational axes.
+
+PRAS includes 2 solvers:
+* `Advanced curve-based solver (everything described above is related to this solution)`
+* `Legacy interp-based solver (doesn’t require curves at all)`
+
+You can select the desired solver type in [RecoilAnimData](#frecoilanimdata-struct) structure. 
+
+![SolverType](https://github.com/guip97/files/blob/ef5f388fb49deb1c96543cad482810dade3e8e7b/RecoilAnimationPlugin/img/SolverType.png)
 
 ## Legacy solver
 
-This should be used only for fast prototyping when animation quality doesn't really matter.
+The main idea behind this concept is very simple: Target values are randomized each shot, and simultaneously interpolate to 0, while Output values always lerp to the Target ones, so we get a smooth motion.
 
-The main idea behind this concept is very simple: Target values are fed with random values each shot and simultaneously interpolate to 0, while Output ones always interpolate to the Target. It takes just a few moments to create procedural animation.
+Despite the simplicity of this approach, it has a couple of drawbacks:
 
-Nonetheless, this approach has 2 main problems:
-- Animation limitations, as value's behavior, is constant and defined by the interpolation function
-- Strange behavior at low framerates. This issue might occur only when interpolation speed for Pitch, Roll, or Kickback is high and delta time is too big
+* It can’t be applied to all weapons. According to the tests, it works best with the rifles
+* It isn't that flexible, working with curves is a more intuitive way
 
-Hence, using this solver isn't recommended for shipping products.
+This solver is great when you don’t have time for curves, but for best quality animations Advanced solver is recommended.
+
 ## Advanced solver
 
-This solution is based on interpolation curves, which enhance animation customizability and make the animation look the same at different framerates.
+This solution is based on curves. As it was said before, the curves define the animation behavior.  In other words, if you want to make an animation to be snappier – modify curves for that. If you’d like to change the intensity – modify the target values.
 
-Note, that curves represent not the actual value, but its behavior. In other words, a curve is an interpolation alpha for the function:  `Lerp(0, Target, Alpha)`
+PRAS uses vector curves for translation and rotation. These curves always start and end with 0 – pretty much like the additive animation. The curve value is supposed to be in the range [-1;1], but if you set it to 2 for example, the system won’t break – the animation will be more intense. The intensity should be controlled by the target values.
 
-There are 3 main types of curves in PRAS:
-- Single fire curves
-- Full Auto curves
-- Rest curves
+Here’s what the curve slots look like:
 
-**Single curves** always override full auto ones in these cases:
-- When one of the Auto Curves is (or both of them are) nullptr
-- When one of the Rest Curves is (or both of them are) nullptr
+![CurveSlots](https://github.com/guip97/files/blob/ef5f388fb49deb1c96543cad482810dade3e8e7b/RecoilAnimationPlugin/img/CurveSlots.png)
 
-Please note, that before **2021.0.4** you had to make sure that the first key-value of **AutoCurve** is different from zero. The thing is, that during the transition from Single to FullAuto TargetValues are being updated using the following formula:
+The most confusing ones are Rest curves – these were used in older versions in Auto and Burst modes for a smooth transition to idle; this is how it worked before 2022.0.2 when a new model of the curve-based solver was introduced. 
 
-``Target = CurrentValue / AutoCurveAlpha``
+Now, for fully automatic and burst weapons (these are treated as the same thing by PRAS) you only need to slightly modify single fire curves.
 
-So the smaller your value in AutoCurve, the larger the output. This is done not only for a seamless transition from semi to auto but also for increasing Output values in fully automatic mode.
+Single fire asset:
 
-However, since **2021.0.4** you need to setup full auto curves like semi ones. This means, that auto curves should always start and end with 0. This is done, because **2021.0.4** update has changed transition to full auto/bursts. This is how it works since **2021.0.4**:
+![CurveSlots](https://github.com/guip97/files/blob/370bfc80ad8730d99e2f3bcc08577de7afa0e171/RecoilAnimationPlugin/img/Single.png)
+
+Modified single fire for Auto/Burst modes:
+
+![CurveSlots](https://github.com/guip97/files/blob/370bfc80ad8730d99e2f3bcc08577de7afa0e171/RecoilAnimationPlugin/img/ModdedSingle.png)
+
+What’s the difference? The modified asset’s curves are all very close to 0 at one point – this point is a delay time between shots (60 / Weapon RPM). 
+
+When in Auto or Burst mode, the first shot is always a Single fire curve, then the transition to Auto/Burst cycle is started. After that, the animation is looped, and its last frame time is set to 60 / Weapon RPM. 
+
+So, if your Auto/Burst curves aren’t close to 0 at a special time, then your Auto/Burst animation will have different start/end frames, which will result in a glitch – it might not be even noticeable, it’s all up to the animation curves.
+
+How to assign curves correctly? You can just modify single fire curves, so they work normally in Auto/Burst mode, and set those to the Single slots without touching the Auto slots.
+
+In some cases, you’d need to use Auto slots, for example when the modified single fire anim doesn’t look good in Semi mode – in this case you will need 2 single fire curve assets: one for Semi, and another one for Auto/Burst. 
+
+To sum up:	
+* To create fancy animations, you need only single fire curves, Auto/Burst anims are generated automatically
+* For Auto/Burst anims you need to adjust the single fire animation, so the values are close to 0 at a special time (60 / Weapon RPM)
+* If the adjusted animation looks fine only in Auto/Burst mode, just duplicate the curve assets and use both Single and Auto slots
+
+Here's how PRAS worked before 2022.0.2 (you can skip this part):
 
 <img src="https://github.com/guip97/files/blob/d591d8a4cc7b680ea46dd35063c110c908b72d89/RecoilAnimationPlugin/img/graph.png" width="600" height="400">
 
-A **Rest curve** is a special "helper" curve, which basically does the transition from Full Auto curve to idle state. Rest curve always starts from 1 and ends with 0.
+A **Rest curve** is a special "helper" curve, which basically does the transition from Full Auto curve to idle state. The rest curve always starts from 1 and ends with 0.
 
 Keep in mind that the final procedural animation length is defined by the **longest curve**. This means, that curves for Rotation and Translation should have the same length, otherwise glitches may be expected.
 
@@ -70,22 +100,6 @@ Auto curve example:
 Rest curve example:
 
 <img src="https://github.com/guip97/files/blob/e17b026e5e2c04cca66246ac970c3ba506133df4/RecoilAnimationPlugin/img/rest.png" width="600" height="400">
-
-**2022.0.2** update brought Simplified Advanced Solver, which doesn't require Auto and Rest curves. It will be automatically enabled if one of the Auto/Rest curves is NULL.
-
-However, this solution has one limitation - curves' values should be roughly 0 at the Fire Delay time (60 / Fire Rate).
-
-Here's an example:
-
-<img src="https://github.com/guip97/files/blob/e3d508a540b18a981afb64da2e350b64333d31f1/RecoilAnimationPlugin/img/example_sas.png" width="400" height="400">
-
-This is the curve for weapon, which Fire Rate is 500RPM => 60 / 500 => 0,12s is the delay between shots. In order to get the best results, it's recommended that curves' values are approximately zero at 0,12 time in this case.
-
-Why is it important? The point is, that Simplified Solver just loops the curve and limits timeline length to the delay between shots. If the start and end values are not the same, there will be a glitch. It might not be noticeable, this is all up to the animation sequences and target values.
-
-If there's something wrong with full auto animation - check the curves first!
-
-Since **2022.0.2** it's possible to apply multipliers and smoothing parameters for full auto mode.
 
 ## Recoil Animation Component
 This is the core element of the plugin - this component procedurally creates recoil animations, based on the given animation data.
